@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<title>Research Race</title>
+<style>
+:root{--bg:#0a0a12;--a:#ffb000;--a2:#7a5400;--cream:#f2e8cf;--grn:#4dff88;--red:#ff4d4d;--mono:"Courier New",Courier,ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--cream);font-family:var(--mono);font-weight:700}
+button,input{font:inherit}button{cursor:pointer}
+#app{position:relative;width:100%;height:100dvh;min-height:540px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#161628,#0a0a12 70%)}
+#app:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 110px rgba(0,0,0,.65)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) clamp(10px,3vw,28px) max(12px,env(safe-area-inset-bottom))}
+.screen.active{display:flex}
+.center{align-items:center;justify-content:center;text-align:center;overflow:auto}
+.dim{color:#9a8f6e;font-size:12px;letter-spacing:.12em}
+h1{font-size:clamp(36px,10vw,72px);line-height:1;margin:10px 0 14px;color:var(--a);letter-spacing:.06em;text-shadow:3px 3px 0 var(--a2),6px 6px 0 #000}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.fld{display:flex;align-items:center;gap:10px;margin:7px 0;width:min(100%,360px)}
+.fld label{color:var(--a);font-size:13px;letter-spacing:.1em;min-width:96px;text-align:left}
+.fld input{flex:1;min-width:0;background:#000;border:2px solid var(--a2);color:var(--cream);padding:11px 10px;outline:none;letter-spacing:.06em}
+.fld input:focus{border-color:var(--a)}.fld input.bad{border-color:var(--red)}
+.btn{border:0;background:var(--a);color:#000;padding:13px 26px;font-size:16px;letter-spacing:.14em;box-shadow:4px 4px 0 var(--a2)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--a2)}.btn:disabled{opacity:.45}
+.px{border:3px solid var(--a);box-shadow:5px 5px 0 #000;background:#11111d}
+#chars{display:flex;gap:8px;margin:6px 0 0;width:min(100%,360px)}
+.pk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 6px;background:#000;border:2px solid var(--a2);color:var(--cream);font-size:9px;letter-spacing:.04em;line-height:1.2;text-align:center}
+.pk svg{width:34px;height:56px}
+.pk.sel{border-color:var(--a);background:#1a1405;box-shadow:3px 3px 0 var(--a2);color:var(--a)}
+/* intro */
+#intro{background:#05050b}
+#slide{width:min(760px,100%);animation:fl .9s steps(6) both}
+@keyframes fl{0%{opacity:0}30%{opacity:1}40%{opacity:.4}100%{opacity:1}}
+#slide .s{color:#9a8f6e;font-size:13px;letter-spacing:.3em;margin-bottom:14px}
+#slide h2{font-size:clamp(24px,6.4vw,50px);line-height:1.2;color:var(--a);margin:8px 0;text-shadow:3px 3px 0 var(--a2)}
+#slide p{color:var(--cream);font-size:clamp(13px,3.6vw,19px);letter-spacing:.1em;margin:8px 0}
+.cd{font-size:clamp(100px,32vw,200px);color:var(--a);text-shadow:6px 6px 0 var(--a2);line-height:1}
+#skip,#snd{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:5;border:2px solid var(--a2);background:#000;color:var(--a);padding:7px 11px;font-size:12px}
+#skip{right:12px}#snd{left:12px}
+/* crew list (supervision slide) */
+#crew{position:absolute;left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 40px);z-index:4;display:none;align-items:flex-start;gap:12px;font-family:var(--mono);font-weight:700;text-align:left}
+#crew.show{display:flex}
+#intro.hascrew #slide{margin-top:230px}
+#crew ul{list-style:none;margin:0;padding:0;color:var(--cream);font-size:clamp(13px,3.6vw,17px);line-height:1.6;letter-spacing:.03em;text-shadow:1px 1px 0 #000}
+#crew .g{color:var(--a);font-size:clamp(17px,4.6vw,26px);letter-spacing:.1em;white-space:nowrap;padding-left:10px;border-left:3px solid var(--a2);text-shadow:2px 2px 0 var(--a2)}
+/* game */
+#game{gap:8px}
+.hud{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--a);letter-spacing:.08em;white-space:nowrap}
+.hud span{color:var(--cream)}.hud .lv{color:var(--red)}
+.qp{padding:11px 14px;text-align:center;font-size:clamp(14px,3.8vw,21px);line-height:1.35;color:var(--cream)}
+#arena{position:relative;flex:1;min-height:270px;border:3px solid var(--a);background:#0d0d18;overflow:hidden}
+#stand{position:absolute;left:0;top:0;bottom:0;width:46px;background:#15121f;border-right:3px solid #3a2f12;display:flex;flex-direction:column;justify-content:space-around;align-items:center;z-index:3}
+#stand svg{display:block}
+#stand.cheer svg{animation:hop .3s infinite alternate}#stand.cheer svg:nth-child(even){animation-delay:.15s}
+#stand.cheer .arms,.arms.up{transform:translateY(-9px)}
+@keyframes hop{to{transform:translateY(-8px)}}
+#field{position:absolute;left:46px;right:0;top:0;bottom:0;background:repeating-linear-gradient(0deg,#10101c 0 38px,#0c0c16 38px 76px)}
+#arena.go #field{animation:road .25s linear infinite}@keyframes road{to{background-position:0 76px}}
+.lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.lane{position:relative;border:0;border-right:2px dashed #ffb00030;background:none;color:inherit;padding:0}
+.lane:last-child{border:0}.lane.sel{background:linear-gradient(180deg,#ffb00010,#ffb00022)}
+.gate{position:absolute;top:3%;left:4%;right:4%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 5px;background:#161625;border:3px solid var(--gc);box-shadow:3px 3px 0 #000;font-size:clamp(10px,2.9vw,15px);line-height:1.3;color:var(--cream)}
+.gate b{background:var(--gc);color:#000;padding:0 7px;font-size:12px}
+.lane:nth-child(1){--gc:#ffb000}.lane:nth-child(2){--gc:#8fb4ff}.lane:nth-child(3){--gc:#c9a0ff}
+.lane.ok .gate{border-color:var(--grn);background:#0f2a1c}.lane.no .gate{border-color:var(--red);background:#2e1313}
+#runner{position:absolute;bottom:8px;left:50%;width:60px;height:98px;margin-left:-30px;z-index:4;transition:left .22s,bottom 1s ease-in-out}
+#runner svg,.fan svg{display:block}
+#runner.thrown{transition:transform .9s ease-in,opacity .9s;transform:translate(var(--dx),-280px) rotate(900deg) scale(.3);opacity:0}
+.rl,.rr,.al,.ar{transform-box:fill-box;transform-origin:50% 0}
+.run .rl,.run .ar,.fan.go .rl,.fan.go .ar{animation:sw .22s infinite alternate}
+.run .rr,.run .al,.fan.go .rr,.fan.go .al{animation:sw .22s infinite alternate-reverse}
+@keyframes sw{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+.happy svg{animation:jmp .5s 3}.happy .al{transform:rotate(155deg)}.happy .ar{transform:rotate(-155deg)}
+@keyframes jmp{50%{transform:translateY(-22px)}}
+.splat{position:absolute;border-radius:50%;background:radial-gradient(circle,#e02a2a 40%,#9c1414 70%,transparent 72%);z-index:2;pointer-events:none}
+.tom{position:absolute;z-index:6;font-size:22px;line-height:1;transition:left .55s linear,top .55s cubic-bezier(.3,.7,.6,1);pointer-events:none}
+.fan{position:absolute;z-index:6;width:60px;height:98px;transition:left .65s ease-out}
+#toast{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;padding:11px 16px;background:#000;border:3px solid var(--a);text-align:center;font-size:15px;line-height:1.35;pointer-events:none;transition:.2s;max-width:92%;box-shadow:5px 5px 0 #000}
+#toast.show{opacity:1;transform:translate(-50%,-50%)}#toast.bad{border-color:var(--red)}#toast.good{border-color:var(--grn);color:var(--grn)}
+#toast small{display:block;margin-top:6px;color:var(--cream);font-size:12px}
+.bar{display:flex;align-items:center;gap:10px}
+.ctrl{display:flex;gap:8px}.ctrl button{width:56px;height:46px;border:2px solid var(--a2);background:#000;color:var(--a);font-size:18px}.ctrl button:active{background:var(--a2)}
+#fb{flex:1;text-align:center;font-size:11px;color:#9a8f6e;letter-spacing:.05em}
+.ar-s{display:block;direction:rtl;font-family:Tahoma,Arial,sans-serif;font-weight:400;color:#c9bf9c;font-size:.86em;line-height:1.4;margin-top:5px}
+.gate .ar-s{font-size:clamp(10px,2.8vw,14px);margin-top:0}
+/* end screens */
+.stage{position:relative;width:270px;height:142px;margin:0 auto 14px}
+.stage .rn{position:absolute;left:34px;bottom:0}
+.stage .host{position:absolute;right:20px;bottom:0;animation:hin 1s both}@keyframes hin{from{transform:translateX(220px)}}
+.stage .cup{position:absolute;left:158px;top:46px;animation:hand 1.3s 1.4s both}
+@keyframes hand{from{left:158px;top:46px}to{left:36px;top:-20px}}
+.plaque{max-width:380px;padding:14px 16px;margin:6px auto 12px;animation:pl .6s 2.9s steps(5) both;line-height:1.45}
+@keyframes pl{from{opacity:0;transform:scale(.8)}}
+.plaque .ar-t{direction:rtl;font-family:Tahoma,Arial,sans-serif;font-size:16px;color:var(--a);margin-top:8px}
+.big{font-size:clamp(34px,9vw,54px);color:var(--a);text-shadow:3px 3px 0 var(--a2)}
+.cf{position:fixed;top:-20px;width:9px;height:9px;z-index:30;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.lose h1{color:var(--red);text-shadow:3px 3px 0 #5a1010,6px 6px 0 #000}
+@media(max-width:650px){#runner svg,.fan svg{transform:scale(.88);transform-origin:bottom}.fld label{min-width:84px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="home" class="screen center active">
+  <div class="dim">MANSOURA NATIONAL UNIVERSITY</div>
+  <h1>RESEARCH<br>RACE</h1>
+  <p class="dim" style="margin:0 0 20px;max-width:340px;line-height:1.6">Run to the right answer. Dodge the crowd.</p>
+  <div class="fld"><label for="nm">PLAYER NAME</label><input id="nm" maxlength="16" autocomplete="off"></div>
+  <div class="dim" style="margin:12px 0 2px">CHOOSE YOUR CHARACTER</div>
+  <div id="chars"></div>
+  <button class="btn blink" id="startBtn" style="margin-top:16px">PRESS START</button>
+</section>
+
+<section id="intro" class="screen center">
+  <button id="snd">SOUND: ON</button><button id="skip">SKIP</button>
+  <div id="crew"><ul><li>Adam Mohamed Zakaria</li><li>Ahmed Mohamed Saad madkour</li><li>Ahmed hany hassan</li><li>Abanoub emad monir</li><li>Ahmed hassan mahmoud</li><li>Islam Saad Ahmed</li><li>Ashraf Mohamed Marwan</li><li>Isra rede Ali Fakhreldin</li><li>Esraa elsayed fahim</li><li>Alaa elmensy youssef</li></ul><div class="g">GROUP 1</div></div>
+  <div id="slide"></div>
+</section>
+
+<section id="game" class="screen">
+  <div class="hud"><div>1UP <span id="pl"></span></div><div class="lv" id="hp"></div><div>SCORE <span id="sc">0000</span></div><div>Q <span id="rd">01/10</span></div></div>
+  <div class="px qp" id="q"></div>
+  <div id="arena">
+    <div id="stand"></div>
+    <div id="field"><div class="lanes" id="lanes"></div><div id="runner"></div></div>
+    <div id="toast"></div>
+  </div>
+  <div class="bar">
+    <div class="ctrl"><button id="L">&#9664;</button><button id="R">&#9654;</button></div>
+    <div id="fb">Pick a lane, then RUN.</div>
+    <button class="btn" id="go">RUN</button>
+  </div>
+</section>
+
+<section id="win" class="screen center">
+  <div class="stage"><div class="rn happy" id="wrn"></div><div class="cup" id="cup"></div><div class="host" id="host"></div></div>
+  <div class="px plaque"><div>MANSOURA NATIONAL UNIVERSITY<br>IS CELEBRATING YOU!</div><div class="ar-t">جامعة المنصورة الأهلية كلها فرحانة بيك</div></div>
+  <div class="big" id="wt"></div>
+  <p id="wm" class="dim" style="max-width:340px;line-height:1.6"></p>
+  <button class="btn" id="again">PLAY AGAIN</button>
+</section>
+
+<section id="lose" class="screen center lose">
+  <div style="font-size:54px">&#127813;</div>
+  <h1>GAME<br>OVER</h1>
+  <p id="lm" class="dim" style="max-width:340px;line-height:1.6"></p>
+  <div class="big" id="ls">0000</div>
+  <button class="btn" id="retry" style="margin-top:14px">TRY AGAIN</button>
+</section>
+</div>
+
+<script>
+// Questions 1-4: general research skills. Questions 5-10: from the "Introduction To Research" lecture (MNU 101).
+const Q=[
+["What is the main purpose of analyzing research data?","To find patterns and draw evidence-based conclusions","To make the results look more interesting","To replace the research question","ما هو الغرض الرئيسي من تحليل بيانات البحث؟","لإيجاد الأنماط واستخلاص استنتاجات مبنية على الأدلة","لجعل النتائج تبدو أكثر إثارة للاهتمام","لاستبدال سؤال البحث"],
+["Which is the best example of a clear research question?","Does regular exercise improve students' sleep quality?","Health is important","Why is everything happening?","ما أفضل مثال على سؤال بحثي واضح؟","هل تحسّن التمارين الرياضية المنتظمة جودة نوم الطلاب؟","الصحة مهمة","لماذا كل شيء يحدث؟"],
+["Why should a researcher use reliable sources?","To support the study with accurate, trustworthy evidence","To make the report longer","To avoid checking the information","لماذا يجب على الباحث استخدام مصادر موثوقة؟","لدعم الدراسة بأدلة دقيقة يمكن الوثوق بها","لجعل التقرير أطول","لتجنب التحقق من المعلومات"],
+["What does bias mean in research?","A tendency that unfairly influences results","A method of organizing references","A type of conclusion","ماذا يعني التحيّز في البحث؟","ميل يؤثر على النتائج بشكل غير عادل","طريقة لتنظيم المراجع","نوع من الاستنتاجات"],
+["Research is a scientific and systematic search for ___ information on a specific topic.","pertinent","random","unrelated","البحث هو بحث علمي ومنهجي عن معلومات ___ حول موضوع معين.","ذات صلة","عشوائية","غير ذات صلة"],
+["Research is usually directed towards...","a solution to a problem","entertainment","copying existing opinions","عادةً يكون البحث موجّهًا نحو...","حل لمشكلة","الترفيه","نسخ آراء موجودة"],
+["Research aims at developing...","generalizations, principles or theories","rumors","personal preferences","يهدف البحث إلى تطوير...","تعميمات أو مبادئ أو نظريات","شائعات","تفضيلات شخصية"],
+["Which is a characteristic of scientific research?","Replicable","Emotional","Accidental","أي مما يلي من خصائص البحث العلمي؟","قابل للتكرار","عاطفي","عرضي"],
+["Research involves gathering new data from primary sources, or...","using existing data for a new purpose","avoiding data altogether","replacing evidence with guesses","يتضمن البحث جمع بيانات جديدة من مصادر أولية، أو...","استخدام بيانات موجودة لغرض جديد","تجنب البيانات تمامًا","استبدال الأدلة بالتخمين"],
+["Which trait means analyzing complex data, spotting patterns and evaluating information objectively?","Analytical and critical thinking","Curiosity and inquisitiveness","Creativity and ingenuity","أي سمة تعني تحليل البيانات المعقدة ورصد الأنماط وتقييم المعلومات بموضوعية؟","التفكير التحليلي والنقدي","الفضول وحب الاستطلاع","الإبداع والبراعة"]
+];
+const TOTAL=Q.length,LIVES=3;
+const $=id=>document.getElementById(id),shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const man=(c,p,a,g)=>`<svg viewBox="0 0 60 98" width="60" height="98"><g class="rl"><rect x="19" y="62" width="10" height="28" rx="4" fill="${p}"/><rect x="17" y="86" width="14" height="8" rx="3" fill="#e8e0cc"/></g><g class="rr"><rect x="31" y="62" width="10" height="28" rx="4" fill="${p}"/><rect x="29" y="86" width="14" height="8" rx="3" fill="#e8e0cc"/></g><g class="al"><rect x="5" y="34" width="9" height="28" rx="4.5" fill="${c}"/><circle cx="9.5" cy="63" r="4.5" fill="#c99a74"/></g><g class="ar"><rect x="46" y="34" width="9" height="28" rx="4.5" fill="${c}"/><circle cx="50.5" cy="63" r="4.5" fill="#c99a74"/></g><rect x="13" y="30" width="34" height="38" rx="9" fill="${c}"/><rect x="27" y="32" width="6" height="30" fill="${a}"/><rect x="26" y="26" width="8" height="7" fill="#c99a74"/><circle cx="30" cy="16" r="12" fill="#c99a74"/><path d="M18 14C18 2 42 2 42 14C38 8 22 8 18 14Z" fill="#2a1d14"/><circle cx="26" cy="17" r="1.5" fill="#2a1d14"/><circle cx="34" cy="17" r="1.5" fill="#2a1d14"/>${g?'<g fill="none" stroke="#2a1d14" stroke-width="1.6"><circle cx="25.5" cy="17" r="4.2"/><circle cx="34.5" cy="17" r="4.2"/><path d="M29.7 17h.6"/></g>':''}</svg>`;
+const fanS=c=>`<svg viewBox="0 0 40 44" width="34" height="38"><g class="arms"><rect x="3" y="14" width="6" height="18" rx="3" fill="${c}"/><rect x="31" y="14" width="6" height="18" rx="3" fill="${c}"/></g><rect x="9" y="22" width="22" height="20" rx="7" fill="${c}"/><circle cx="20" cy="13" r="9" fill="#c99a74"/></svg>`;
+const CUP=`<svg viewBox="0 0 60 70" width="56" height="66"><path d="M12 6h36v18c0 12-8 20-18 20S12 36 12 24Z" fill="#ffb000" stroke="#7a5400" stroke-width="2"/><path d="M12 12H4c0 12 4 18 12 20M48 12h8c0 12-4 18-12 20" fill="none" stroke="#ffb000" stroke-width="4"/><rect x="26" y="44" width="8" height="12" fill="#ffb000"/><rect x="16" y="56" width="28" height="8" rx="2" fill="#7a5400" stroke="#ffb000" stroke-width="2"/><path d="M22 12v14" stroke="#fff3c4" stroke-width="3" opacity=".7"/></svg>`;
+const RUN=man('#f2e8cf','#243a6b','#ffb000');
+$('runner').innerHTML=RUN;$('wrn').innerHTML=RUN;$('cup').innerHTML=CUP;$('host').innerHTML=man('#1c1c2b','#0d0d16','#ffb000');
+$('stand').innerHTML=['#7a3b3b','#3b5a7a','#6a6a3b','#4d3b7a','#3b7a5a','#7a5a3b','#5a3b6a'].map(fanS).join('');
+
+const CH=[
+ {n:'PETER PARKER',c:'#d42a2a',p:'#1f3fbf',a:'#1f3fbf'},
+ {n:'TONY STARK',c:'#d42a2a',p:'#ffb000',a:'#ffd84d',g:1},
+ {n:'THOR',c:'#2f6bff',p:'#14286b',a:'#8fb4ff'},
+ {n:'DOOM',c:'#2ea84a',p:'#14602a',a:'#4dff88'}];
+let pk=0;
+const skin=()=>{const k=CH[pk],h=man(k.c,k.p,k.a,k.g);$('runner').innerHTML=h;$('wrn').innerHTML=h};
+$('chars').innerHTML=CH.map((k,i)=>`<button class="pk${i===0?' sel':''}" data-i="${i}">${man(k.c,k.p,k.a,k.g)}<span>${k.n}</span></button>`).join('');
+document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{pk=+b.dataset.i;document.querySelectorAll('.pk').forEach(x=>x.classList.toggle('sel',x===b));skin();tone(520,.08)});
+skin();
+let player='PLAYER',qi,lives,ok,score,sel,ci,locked,TM=[];
+const T=(f,ms)=>{const t=setTimeout(f,ms);TM.push(t);return t},clearT=()=>{TM.forEach(clearTimeout);TM=[]};
+const screen=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+
+// ---------- Audio (generated in the browser, nothing to download) ----------
+let ac=null,mt=null,mon=true,ms=0;
+function AC(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!ac)ac=new C();if(ac.state==='suspended')ac.resume();return ac}
+function music(){if(!mon||!AC()||mt)return;const n=[110,165,220,165,131,196,262,196];
+  const b=()=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=n[ms++%8];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.018,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)};b();mt=setInterval(b,240)}
+function tone(f,d=.2,ty='square',v=.05){if(!mon||!AC())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.7,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function thud(){if(!mon||!AC())return;const n=ac.sampleRate*.15,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.25;s.connect(g);g.connect(ac.destination);s.start()}
+$('snd').onclick=()=>{mon=!mon;if(mon)music();else{clearInterval(mt);mt=null}$('snd').textContent='SOUND: '+(mon?'ON':'OFF')};
+
+// ---------- Title -> cutscene -> countdown ----------
+function start(){
+  const n=$('nm'),bad=!n.value.trim();n.classList.toggle('bad',bad);if(bad){n.focus();return}
+  player=n.value.trim();music();intro();
+}
+$('startBtn').onclick=start;
+function intro(){
+  clearT();screen('intro');
+  const S=[
+   `<div class="s">UNDER THE SUPERVISION OF</div><h2>Dr. Eman Hassan</h2>`,
+   `<div class="s">PRESENTED BY</div><h2>Mansoura National University</h2>`,
+   `<h2 style="font-size:clamp(20px,5vw,36px)">Faculty of Health Science Technology</h2><p>RESEARCH AND ANALYSIS SKILLS</p><p style="color:var(--a)">MNU 101 &middot; INTRODUCTION TO RESEARCH</p><p style="margin-top:22px;color:#9a8f6e">1UP &nbsp;<span style="color:var(--cream)">${esc(player.toUpperCase())}</span></p>`];
+  let i=0;
+  const show=h=>{const s=$('slide');s.style.animation='none';void s.offsetWidth;s.style.animation='';s.innerHTML=h};
+  const step=()=>{
+    if(i<S.length){show(S[i]);$('crew').classList.toggle('show',i===0);$('intro').classList.toggle('hascrew',i===0);tone(300+i*100,.25);i++;T(step,2600)}
+    else{let c=3;show('<div class="cd" id="cd">3</div>');tone(440,.2);
+      const tk=()=>{c--;if(c>0){$('cd').textContent=c;tone(440,.2);T(tk,850)}else{tone(880,.4);begin()}};T(tk,850)}
+  };
+  step();
+}
+$('skip').onclick=begin;
+
+// ---------- Game ----------
+function begin(){clearT();$('crew').classList.remove('show');qi=0;lives=LIVES;ok=0;score=0;$('pl').textContent=player.toUpperCase().slice(0,9);screen('game');next()}
+function hud(){$('hp').textContent='\u2665'.repeat(lives)+'\u2661'.repeat(LIVES-lives);$('sc').textContent=String(score).padStart(4,'0');$('rd').textContent=String(Math.min(qi+1,TOTAL)).padStart(2,'0')+'/'+TOTAL}
+function clearFx(){
+  document.querySelectorAll('.tom,.fan,.splat').forEach(e=>e.remove());
+  const r=$('runner');r.className='';r.style.transition='none';r.style.bottom='8px';r.style.left='50%';r.style.removeProperty('--dx');void r.offsetWidth;r.style.transition='';
+  $('stand').classList.remove('cheer');$('toast').className='';$('arena').classList.remove('go');
+}
+function next(){
+  if(qi>=TOTAL||lives<=0)return end();
+  clearFx();const q=Q[qi],a=shuffle([[q[1],q[5]],[q[2],q[6]],[q[3],q[7]]]);ci=a.findIndex(x=>x[0]===q[1]);locked=false;sel=1;
+  $('q').innerHTML=esc(q[0])+'<div class="ar-s">'+esc(q[4])+'</div>';
+  $('lanes').innerHTML=a.map((t,i)=>`<button class="lane" data-i="${i}"><div class="gate"><b>${'ABC'[i]}</b><span>${esc(t[0])}${i===ci?'.':''}</span><span class="ar-s">${esc(t[1])}</span></div></button>`).join('');
+  document.querySelectorAll('.lane').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  $('go').disabled=false;$('fb').textContent='Pick a lane, then RUN.';pick(1,1);hud();
+}
+function pick(n,quiet){if(locked)return;sel=Math.max(0,Math.min(2,n));document.querySelectorAll('.lane').forEach((l,i)=>l.classList.toggle('sel',i==sel));$('runner').style.left=((sel+.5)/3*100)+'%';if(!quiet)tone(440,.05)}
+function toast(h,c){const t=$('toast');t.innerHTML=h;t.className='show '+(c||'')}
+function run(){
+  if(locked)return;locked=true;$('go').disabled=true;
+  const f=$('field'),r=$('runner'),ar=$('arena'),right=sel===ci,ln=document.querySelectorAll('.lane');
+  const gb=Math.max(...[...document.querySelectorAll('.gate')].map(g=>g.offsetTop+g.offsetHeight));
+  r.style.bottom=Math.max(8,f.clientHeight-gb-r.offsetHeight-10)+'px';r.classList.add('run');ar.classList.add('go');
+  tone(200,.9,'triangle',.05);
+  T(()=>{
+    r.classList.remove('run');ar.classList.remove('go');ln[ci].classList.add('ok');
+    if(right){ok++;score+=100;hud();r.classList.add('happy');$('stand').classList.add('cheer');
+      toast('CORRECT!<br><small>The crowd goes wild. +100</small>','good');$('fb').textContent='Checkpoint cleared.';
+      tone(660,.12);T(()=>tone(990,.25),130);T(()=>{qi++;next()},2300)}
+    else{ln[sel].classList.add('no');$('fb').textContent='Wrong lane. The crowd is not happy.';punish()}
+  },1050);
+}
+function where(el){const a=$('arena').getBoundingClientRect(),b=el.getBoundingClientRect();return[b.left-a.left+b.width/2,b.top-a.top+b.height/2]}
+function splat(r){const s=document.createElement('i'),z=14+Math.random()*16;s.className='splat';s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*40}px;top:${Math.random()*78}px`;r.append(s)}
+function punish(){
+  const ar=$('arena'),r=$('runner'),[rx,ry]=where(r);
+  for(let i=0;i<10;i++)T(()=>{
+    const t=document.createElement('div');t.className='tom';t.textContent='\u{1F345}';t.style.left='14px';t.style.top=(20+Math.random()*(ar.clientHeight-60))+'px';ar.append(t);void t.offsetWidth;
+    t.style.left=(rx-10+Math.random()*20)+'px';t.style.top=(ry-20+Math.random()*40)+'px';
+    T(()=>{t.remove();splat(r);thud()},580)},i*130);
+  T(()=>{
+    const f=document.createElement('div');f.className='fan go';f.innerHTML=man('#a33a2e','#2b2b3a','#f2e8cf');f.style.left='4px';f.style.top=(ry-49)+'px';ar.append(f);void f.offsetWidth;f.style.left=(rx-80)+'px';tone(180,.6,'triangle');
+    T(()=>{f.classList.remove('go');r.style.setProperty('--dx','320px');r.classList.add('thrown');thud();tone(120,.4,'sawtooth');
+      lives--;hud();toast('A FAN THREW YOU OUT!<br><small>Answer: '+esc(Q[qi][1])+'<span class="ar-s">الإجابة: '+esc(Q[qi][5])+'</span></small>','bad');T(()=>{qi++;next()},2900)},700);
+  },10*130+500);
+}
+function confetti(n){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='cf';s.style.left=Math.random()*100+'%';s.style.background=['#ffb000','#f2e8cf','#4dff88','#8fb4ff'][i%4];s.style.animationDelay=Math.random()*.8+'s';document.body.append(s);setTimeout(()=>s.remove(),3400)}}
+function end(){
+  clearFx();
+  if(lives<=0){screen('lose');$('lm').textContent=`${player}, you ran out of lives after ${ok} correct ${ok==1?'answer':'answers'}.`;$('ls').textContent=String(score).padStart(4,'0');tone(150,.7,'sawtooth');return}
+  screen('win');
+  $('wt').textContent=ok==TOTAL?'RESEARCH CHAMPION':ok>=8?'TOP RESEARCHER':'RESEARCH FINALIST';
+  $('wm').textContent=`${player} · ${ok}/${TOTAL} correct · score ${String(score).padStart(4,'0')}`;
+  confetti(46);[0,250,500].forEach((d,i)=>T(()=>tone(523+i*130,.3),d+2700));
+}
+$('L').onclick=()=>pick(sel-1);$('R').onclick=()=>pick(sel+1);$('go').onclick=run;
+$('again').onclick=$('retry').onclick=()=>{clearT();screen('home')};
+$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+document.addEventListener('keydown',e=>{if(!$('game').classList.contains('active'))return;
+  if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();pick(sel-1)}
+  if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();pick(sel+1)}
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();run()}});
+</script>
+</body>
+</html>
